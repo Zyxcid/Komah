@@ -48,6 +48,7 @@ model User {
   pushSubs       PushSubscription[]
   reportsMade    Report[] @relation("ReporterReports")
   reportsAgainst Report[] @relation("TargetReports")
+  deposits       Deposit[] @relation("DriverDeposits")
 }
 
 model Location {
@@ -79,7 +80,7 @@ model SavedAddress {
 
 model Order {
   id             String    @id @default(cuid())
-  code           String    @unique // KMH-XXXX
+  code           String    @unique // JK-XXXX
   userId         String
   user           User      @relation("UserOrders", fields: [userId], references: [id])
   driverId       String?
@@ -160,8 +161,20 @@ model Setting {
   value String
 }
 
+// ==== Setoran driver (buku kas manual) — lihat prisma/schema.prisma ====
+model Deposit {
+  id         String   @id @default(cuid())
+  driverId   String
+  driver     User     @relation("DriverDeposits", fields: [driverId], references: [id])
+  amount     Int      // Rp yang diterima admin
+  note       String?  // catatan admin (mis. kanal: transfer/QRIS/tunai)
+  createdAt  DateTime @default(now())
+
+  @@index([driverId])
+}
+
 // Langganan Web Push per perangkat driver — untuk notifikasi pesanan baru
-// walau tab/aplikasi KOMAH sedang ditutup (service worker + VAPID).
+// walau tab/aplikasi Jekun sedang ditutup (service worker + VAPID).
 model PushSubscription {
   id        String   @id @default(cuid())
   endpoint  String   @unique // URL push service browser (unik per perangkat+browser)

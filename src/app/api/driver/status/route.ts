@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     if (user.isOnline) {
       await db.user.update({ where: { id: user.id }, data: { isOnline: false } });
     }
-    return NextResponse.json({ error: "Akun driver-mu diblokir admin. Hubungi tim KOMAH." }, { status: 403 });
+    return NextResponse.json({ error: "Akun driver-mu diblokir admin. Hubungi tim Jekun." }, { status: 403 });
   }
   if (user.verifyStatus !== "VERIFIED") {
     return NextResponse.json({ error: "Akun belum terverifikasi." }, { status: 403 });

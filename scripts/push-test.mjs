@@ -22,7 +22,7 @@ if (!pub || !priv) {
   console.error("Generate pasangan kunci: npx web-push generate-vapid-keys");
   process.exit(1);
 }
-webpush.setVapidDetails(env.VAPID_SUBJECT || "mailto:admin@komah.id", pub, priv);
+webpush.setVapidDetails(env.VAPID_SUBJECT || "mailto:admin@jekun.id", pub, priv);
 
 const db = new PrismaClient();
 const subs = await db.pushSubscription.findMany();
@@ -34,7 +34,7 @@ if (subs.length === 0) {
 }
 
 const payload = JSON.stringify({
-  title: "Tes notifikasi KOMAH",
+  title: "Tes notifikasi Jekun",
   body: process.argv[2] || "Kalau kamu melihat ini, push berfungsi!",
   tag: "komah-test-" + Date.now(),
   url: "/#/mode-driver",

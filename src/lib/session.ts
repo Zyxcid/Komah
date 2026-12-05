@@ -45,7 +45,9 @@ export function toSafeUser(u: {
     avatarUrl: u.avatarUrl,
     vehiclePlate: u.vehiclePlate,
     vehicleType: u.vehicleType,
-    ktmUrl: u.ktmUrl ?? null,
+    // ktmUrl TIDAK disertakan: foto KTM hanya dibutuhkan layar verifikasi
+    // admin (/api/admin/verifications), bukan dikirim ulang oleh polling
+    // sesi /api/auth/me setiap 8 detik (pemboros bandwidth raksasa).
     verifyStatus: u.verifyStatus,
     banned: !!u.banned,
     banReason: u.banReason ?? null,

@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiCall, navigate, rupiah, timeId, useApi, useAuth } from "./lib";
+import { COMMISSION_PER_ORDER } from "@/lib/fare";
 import { TypeIcon, UserAvatar } from "./bits";
 import { DriverActiveOrder } from "./driver-active-order";
 import { DriverOrderPreview } from "./driver-order-preview";
@@ -129,7 +130,7 @@ export function DriverDashboardView() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      // iPhone hanya bisa push bila KOMAH dipasang ke layar utama (PWA).
+      // iPhone hanya bisa push bila Jekun dipasang ke layar utama (PWA).
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const standalone =
         window.matchMedia("(display-mode: standalone)").matches ||
@@ -317,7 +318,7 @@ export function DriverDashboardView() {
               {me.banReason
                 ? `Alasan dari admin: “${me.banReason}”.`
                 : "Admin memblokir akun driver-mu."}{" "}
-              Kamu tidak bisa online atau menerima pesanan baru. Hubungi tim KOMAH untuk kejelasan.
+              Kamu tidak bisa online atau menerima pesanan baru. Hubungi tim Jekun untuk kejelasan.
             </p>
           </div>
         </div>
@@ -353,7 +354,7 @@ export function DriverDashboardView() {
             <p className="text-sm font-extrabold">Notifikasi pesanan</p>
             {iosPwaHint && (
               <p className="mt-1 text-[11px] leading-relaxed text-gold-dark">
-                iPhone: pasang KOMAH ke layar utama (Bagikan → Tambah ke Layar Utama) agar notifikasi berfungsi.
+                iPhone: pasang Jekun ke layar utama (Bagikan → Tambah ke Layar Utama) agar notifikasi berfungsi.
               </p>
             )}
           </div>
@@ -376,19 +377,19 @@ export function DriverDashboardView() {
             </p>
             <p className="mt-0.5 text-sm leading-relaxed text-gold-dark/80">
               {stats?.verifyStatus === "REJECTED"
-                ? "Mohon maaf, pendaftaran driver-mu belum disetujui admin. Hubungi tim KOMAH untuk info lebih lanjut."
+                ? "Mohon maaf, pendaftaran driver-mu belum disetujui admin. Hubungi tim Jekun untuk info lebih lanjut."
                 : "Akun driver-mu sedang diverifikasi admin (maks. 1x24 jam). Kamu bisa menjelajah aplikasi dulu, ya."}
             </p>
           </div>
         </div>
       )}
 
-      {/* Pengingat aturan kerja resmi KOMAH (menggantikan pengumuman admin di grup) */}
+      {/* Pengingat aturan kerja resmi Jekun (menggantikan pengumuman admin di grup) */}
       {verified && (
         <details className="group rounded-2xl border-2 border-unp/25 bg-unp-soft/30 p-4">
           <summary className="flex cursor-pointer list-none items-center gap-3 font-extrabold text-unp-dark">
             <ShieldAlert size={18} className="shrink-0 text-unp" />
-            Pengingat aturan driver KOMAH
+            Pengingat aturan driver Jekun
             <ChevronDown size={16} className="ml-auto shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-unp-dark/90">
@@ -442,6 +443,28 @@ export function DriverDashboardView() {
           </p>
         </div>
       </div>
+
+      {/* Setoran berjalan (buku kas) — potongan Rp 1.000/pesanan selesai,
+          dikurangi setoran yang sudah diterima admin. */ }
+      {(stats?.setoranOutstanding || 0) > 0 && (
+        <div className="rounded-2xl border border-unp/40 bg-unp-soft/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Setoran berjalan (Rp 1.000 × {stats?.setoranTrips ?? 0} pesanan)
+              </p>
+              <p className="mt-1 text-xl font-extrabold text-unp">
+                {rupiah(stats?.setoranOutstanding || 0)}
+              </p>
+            </div>
+            <p className="max-w-[16rem] text-xs leading-relaxed text-muted-foreground">
+              Setorkan ke admin (transfer/QRIS/tunai) — saldo di sini akan
+              nol setelah admin mengetik "Setoran diterima". Total sudah
+              disetor: {rupiah(stats?.setoranPaid || 0)}.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Pesanan masuk — kartu bisa diketuk untuk melihat titik di peta */}
       <section>
@@ -499,7 +522,7 @@ export function DriverDashboardView() {
                   className="mt-3 w-full gap-1.5 bg-gold font-extrabold hover:bg-gold-dark"
                 >
                   {acceptBusy ? <Loader2 size={14} className="animate-spin" /> : <BadgeCheck size={14} />}
-                  Terima (+{rupiah(o.fare - 1000)})
+                  Terima (+{rupiah(o.fare - COMMISSION_PER_ORDER)})
                 </Button>
               </div>
             ))}

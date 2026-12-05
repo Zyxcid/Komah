@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { calcOfficialFare, resolveDistanceMeters } from "@/lib/fare";
+import { calcOfficialFare, COMMISSION_PER_ORDER, resolveDistanceMeters } from "@/lib/fare";
 import { pushNewOrderToDrivers } from "@/lib/push";
 import { expireStaleMencariOrders } from "@/lib/order-expiry";
 import { getFareConfig } from "@/lib/fare-config";
@@ -11,11 +11,11 @@ const ACTIVE = ["MENCARI", "DIKONFIRMASI", "BERJALAN"] as const;
 
 async function generateCode() {
   for (let i = 0; i < 20; i++) {
-    const code = `KMH-${crypto.randomInt(1000, 9999)}`;
+    const code = `JK-${crypto.randomInt(1000, 9999)}`;
     const exists = await db.order.findUnique({ where: { code } });
     if (!exists) return code;
   }
-  return `KMH-${Date.now().toString().slice(-6)}`;
+  return `JK-${Date.now().toString().slice(-6)}`;
 }
 
 const orderInclude = {
@@ -51,11 +51,21 @@ export async function GET(req: NextRequest) {
       select: { fare: true },
     });
 
+    // ==== Setoran berjalan (buku kas) ====
+    // Potongan Rp 1.000/pesanan selesai terakumulasi; Deposit = yang sudah
+    // disetor & dikonfirmasi admin. Selisihnya = setoran yang masih terutang.
+    const [depositedTotal] = await Promise.all([
+      db.deposit.aggregate({ where: { driverId: user.id }, _sum: { amount: true } }),
+    ]);
+    const tripsAll = await db.order.count({ where: { driverId: user.id, status: "SELESAI" } });
+    const commissionAll = tripsAll * COMMISSION_PER_ORDER;
+    const depositOutstanding = commissionAll - (depositedTotal._sum.amount || 0);
+
     return NextResponse.json({
       incoming,
       active,
       stats: {
-        todayEarnings: completedToday.reduce((s, o) => s + (o.fare - 1000), 0),
+        todayEarnings: completedToday.reduce((s, o) => s + (o.fare - COMMISSION_PER_ORDER), 0),
         todayTrips: completedToday.length,
         totalTrips: user.totalTrips,
         totalEarnings: user.totalEarnings,
@@ -63,6 +73,10 @@ export async function GET(req: NextRequest) {
         ratingCount: user.ratingCount,
         isOnline: user.isOnline,
         verifyStatus: user.verifyStatus,
+        // setoran berjalan: jumlah pesanan selesai × Rp 1.000 − setoran diterima
+        setoranOutstanding: depositOutstanding,
+        setoranTrips: tripsAll,
+        setoranPaid: depositedTotal._sum.amount || 0,
       },
     });
   }
@@ -185,7 +199,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Web Push ke semua driver online terverifikasi — notifikasi sampai walau
-    // aplikasi/tab KOMAH ditutup. Gagal kirim tidak boleh mengganggu pesanan.
+    // aplikasi/tab Jekun ditutup. Gagal kirim tidak boleh mengganggu pesanan.
     await pushNewOrderToDrivers({
       code: order.code,
       type: order.type,

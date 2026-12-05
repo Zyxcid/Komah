@@ -3,7 +3,7 @@
 // Kelola lokasi (admin) — tambah titik baru dengan nama & koordinat, ubah
 // nama/koordinat, hapus titik yang tidak terpakai. Tarif tidak diatur di
 // sini lagi: harga dihitung otomatis dari jarak tempuh sesuai daftar harga
-// resmi KOMAH (src/lib/fare.ts) — ringkasannya diperlihatkan sebagai info.
+// resmi Jekun (src/lib/fare.ts) — ringkasannya diperlihatkan sebagai info.
 
 import { useMemo, useState } from "react";
 import {

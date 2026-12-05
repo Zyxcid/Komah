@@ -23,8 +23,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { apiCall, navigate, uploadFile, useAuth } from "./lib";
-import { LogoKOMAH } from "./bits";
+import { apiCall, navigate, uploadKtm, useAuth } from "./lib";
+import { LogoJekun } from "./bits";
 import type { Role } from "@/lib/types";
 
 function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; title: string; subtitle: string }) {
@@ -33,7 +33,7 @@ function AuthLayout({ children, title, subtitle }: { children: React.ReactNode; 
       <header className="border-b border-border/70 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
           <button onClick={() => navigate("/")} aria-label="Kembali ke beranda" className="active:scale-95 transition-transform">
-            <LogoKOMAH />
+            <LogoJekun />
           </button>
         </div>
       </header>
@@ -74,7 +74,7 @@ export function LoginView({ initialEmail }: { initialEmail?: string }) {
       return;
     }
     await refresh();
-    toast({ title: "Berhasil masuk", description: "Selamat datang kembali di KOMAH!" });
+    toast({ title: "Berhasil masuk", description: "Selamat datang kembali di Jekun!" });
     // Halaman pembuka mengikuti mode tersimpan (driver mid-trip selalu ke dashboard).
     if (data.role === "ADMIN") navigate("/admin");
     else if (data.role === "DRIVER") {
@@ -84,7 +84,7 @@ export function LoginView({ initialEmail }: { initialEmail?: string }) {
   }
 
   return (
-    <AuthLayout title="Masuk ke KOMAH" subtitle="Gunakan email dan kata sandi yang kamu daftarkan.">
+    <AuthLayout title="Masuk ke Jekun" subtitle="Gunakan email dan kata sandi yang kamu daftarkan.">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -145,13 +145,6 @@ export function LoginView({ initialEmail }: { initialEmail?: string }) {
           Daftar sekarang
         </button>
       </p>
-
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        Ingin mencoba dulu?{" "}
-        <button onClick={() => navigate("/akun-demo")} className="font-bold text-unp hover:underline">
-          Lihat info akun demo
-        </button>
-      </p>
     </AuthLayout>
   );
 }
@@ -187,7 +180,7 @@ export function RegisterView({ initialRole }: { initialRole?: "USER" | "DRIVER" 
     setUploading(true);
     setError(null);
     try {
-      const url = await uploadFile(file);
+      const url = await uploadKtm(file);
       setKtmUrl(url);
       toast({ title: "KTM terunggah", description: "Foto KTM berhasil diunggah." });
     } catch (err) {
@@ -229,7 +222,7 @@ export function RegisterView({ initialRole }: { initialRole?: "USER" | "DRIVER" 
 
   return (
     <AuthLayout
-      title="Buat akun KOMAH"
+      title="Buat akun Jekun"
       subtitle="Khusus civitas UNP, pastikan NIM/NIP kamu aktif. Driver akan diverifikasi KTM oleh admin."
     >
       <div className="grid grid-cols-2 gap-3">

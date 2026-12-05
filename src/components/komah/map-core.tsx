@@ -1,6 +1,6 @@
 "use client";
 
-// ===================== Peta KOMAH (Leaflet + OpenStreetMap) =====================
+// ===================== Peta Jekun (Leaflet + OpenStreetMap) =====================
 // Dimuat lewat next/dynamic dengan ssr:false (lihat map-view.tsx) karena
 // Leaflet memerlukan window. Tile & rute gratis: OpenStreetMap + OSRM publik.
 

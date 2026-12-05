@@ -1,6 +1,6 @@
 // Service worker KOMAH — cache shell sederhana agar aplikasi tetap terbuka
 // saat koneksi lambat/terputus sesaat (strategi network-first untuk navigasi).
-const CACHE = "komah-v1";
+const CACHE = "jekun-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/logo.svg"];
 
 self.addEventListener("install", (e) => {

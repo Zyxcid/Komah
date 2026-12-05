@@ -20,10 +20,9 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { apiCall, effectiveMode, homeRouteName, modeHome, navigate, useAuth, useRoute, type Route } from "./lib";
 import { TYPE_META } from "./lib";
-import { LogoKOMAH, UserAvatar } from "./bits";
+import { LogoJekun, UserAvatar } from "./bits";
 import { Welcome } from "./welcome";
 import { LoginView, RegisterView } from "./auth-view";
-import { DemoAccountsView } from "./demo-accounts";
 import { HomeView } from "./home-view";
 import { OrderFlowView } from "./order-flow";
 import { OrderDetailView } from "./order-detail";
@@ -82,24 +81,20 @@ function routeTitle(route: Route): string {
       return "Kelola Tarif";
     case "profile":
       return "Profil Saya";
-    case "demo-accounts":
-      return "Akun Demo";
     default:
-      return "KOMAH";
+      return "Jekun";
   }
 }
 
 function ViewFor(route: Route, query: URLSearchParams) {
   switch (route.name) {
     case "login": {
-      // Prefill email dari halaman Akun Demo (?email=...) — sandi tetap diketik
-      // manual. key per email = reset state form saat ganti akun demo (pola
+      // Prefill email dari link masuk (?email=...) — sandi tetap diketik
+      // manual. key per email = reset state form saat berganti akun (pola
       // "reset state dengan key" dari React, tanpa setState di dalam effect).
       const loginEmail = query.get("email") || undefined;
       return <LoginView key={loginEmail ?? "kosong"} initialEmail={loginEmail} />;
     }
-    case "demo-accounts":
-      return <DemoAccountsView />;
     case "home":
       return <HomeView />;
     case "order":
@@ -200,8 +195,8 @@ function AppFrame({ route, children }: { route: Route; children: React.ReactNode
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {isHome ? (
-            <button onClick={() => navigate(homePath)} aria-label="Beranda KOMAH" className="active:scale-95 transition-transform">
-              <LogoKOMAH />
+            <button onClick={() => navigate(homePath)} aria-label="Beranda Jekun" className="active:scale-95 transition-transform">
+              <LogoJekun />
             </button>
           ) : (
             <div className="flex min-w-0 items-center gap-2.5">

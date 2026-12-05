@@ -47,7 +47,7 @@ export function AdminHomeView() {
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-unp-deep/70">{greet}, {me?.name}</p>
-            <h1 className="text-xl font-extrabold leading-tight sm:text-2xl">Panel Admin KOMAH</h1>
+            <h1 className="text-xl font-extrabold leading-tight sm:text-2xl">Panel Admin Jekun</h1>
           </div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

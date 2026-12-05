@@ -126,7 +126,7 @@ export function OrderDetailView({ code }: { code: string }) {
       toast({ title: "Gagal memberi rating", description: res.error, variant: "destructive" });
       return;
     }
-    toast({ title: "Terima kasih!", description: "Penilaianmu membantu kualitas layanan KOMAH." });
+    toast({ title: "Terima kasih!", description: "Penilaianmu membantu kualitas layanan Jekun." });
     setRateOpen(false);
     refetch();
   }
@@ -235,7 +235,7 @@ export function OrderDetailView({ code }: { code: string }) {
               </div>
             </div>
             <a
-              href={waLink(order.driver.phone, `Halo, saya ${order.user?.name || "penumpang"}, penumpang KOMAH ${order.code}.`) || undefined}
+              href={waLink(order.driver.phone, `Halo, saya ${order.user?.name || "penumpang"}, penumpang Jekun ${order.code}.`) || undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-11 w-11 items-center justify-center rounded-full bg-unp text-white shadow-md transition-transform hover:scale-105"
@@ -489,7 +489,7 @@ export function OrderDetailView({ code }: { code: string }) {
               <Flag size={17} className="text-red-600" /> Laporkan {isDriverSide ? "Penumpang" : "Driver"}
             </DialogTitle>
             <DialogDescription>
-              Terkait pesanan {order.code}. Laporan dikirim ke admin KOMAH untuk ditindak.{" "}
+              Terkait pesanan {order.code}. Laporan dikirim ke admin Jekun untuk ditindak.{" "}
               <a href="tel:112" className="font-bold text-red-600 underline">Keadaan darurat? Hubungi 112</a>.
             </DialogDescription>
           </DialogHeader>

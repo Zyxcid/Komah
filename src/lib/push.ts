@@ -14,7 +14,7 @@ function ensureVapid(): boolean {
     const priv = process.env.VAPID_PRIVATE_KEY;
     vapidReady = !!(pub && priv);
     if (vapidReady) {
-      webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@komah.id", pub!, priv!);
+      webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@jekun.id", pub!, priv!);
     }
   }
   return vapidReady;
@@ -63,7 +63,7 @@ export interface PushOrderPayload {
 }
 
 // Kirim notifikasi "pesanan baru" ke semua langganan push driver yang online
-// dan terverifikasi — sampai walau tab/aplikasi KOMAH sedang ditutup.
+// dan terverifikasi — sampai walau tab/aplikasi Jekun sedang ditutup.
 export async function pushNewOrderToDrivers(p: PushOrderPayload): Promise<void> {
   const subs = await db.pushSubscription.findMany({
     select: {
@@ -117,7 +117,7 @@ export function msgOrderAccepted(o: {
 }): PushMessage {
   return {
     title: `Driver ditemukan — ${o.code}`,
-    body: `${o.driverName} (${o.vehicle || "motor"}) menuju ${o.pickupName} • Rp ${o.fare.toLocaleString("id-ID")}. Buka KOMAH untuk melacak posisinya.`,
+    body: `${o.driverName} (${o.vehicle || "motor"}) menuju ${o.pickupName} • Rp ${o.fare.toLocaleString("id-ID")}. Buka Jekun untuk melacak posisinya.`,
     tag: `komah-${o.code}`,
     url: "/#/beranda",
   };
@@ -137,7 +137,7 @@ export function msgOrderStarted(o: { code: string; destName: string; fare: numbe
 export function msgOrderCompleted(o: { code: string; fare: number }): PushMessage {
   return {
     title: `Perjalanan selesai — ${o.code}`,
-    body: `Terima kasih! Rp ${o.fare.toLocaleString("id-ID")} (tunai). Beri rating drivermu di KOMAH ya.`,
+    body: `Terima kasih! Rp ${o.fare.toLocaleString("id-ID")} (tunai). Beri rating drivermu di Jekun ya.`,
     tag: `komah-${o.code}`,
     url: "/#/beranda",
   };
@@ -174,7 +174,7 @@ export function msgVerificationResult(d: { name: string; approved: boolean }): P
       }
     : {
         title: "Verifikasi ditolak",
-        body: `Maaf ${d.name}, pendaftaran driver-mu belum disetujui admin. Hubungi tim KOMAH untuk info lebih lanjut.`,
+        body: `Maaf ${d.name}, pendaftaran driver-mu belum disetujui admin. Hubungi tim Jekun untuk info lebih lanjut.`,
         tag: "komah-verifikasi",
         url: "/#/mode-driver",
       };
@@ -184,7 +184,7 @@ export function msgVerificationResult(d: { name: string; approved: boolean }): P
 export function msgDriverBanned(d: { name: string; reason: string }): PushMessage {
   return {
     title: "Akun driver diblokir",
-    body: `${d.name}, akun driver-mu diblokir admin. Alasan: ${d.reason}. Hubungi tim KOMAH untuk kejelasan.`,
+    body: `${d.name}, akun driver-mu diblokir admin. Alasan: ${d.reason}. Hubungi tim Jekun untuk kejelasan.`,
     tag: "komah-blokir",
     url: "/#/mode-driver",
   };

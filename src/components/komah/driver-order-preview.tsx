@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { fmtDur, fmtKm, rupiah, timeId, waLink } from "./lib";
+import { COMMISSION_PER_ORDER } from "@/lib/fare";
 import { RouteMap } from "./map-view";
 import { PointRow, TypeIcon, UserAvatar } from "./bits";
 import { useOsmrRoute } from "./use-route";
@@ -120,7 +121,7 @@ export function DriverOrderPreview({
               </div>
               {order.user.phone && (
                 <a
-                  href={waLink(order.user.phone, `Halo, saya driver KOMAH untuk pesanan ${order.code}.`) || undefined}
+                  href={waLink(order.user.phone, `Halo, saya driver Jekun untuk pesanan ${order.code}.`) || undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-unp text-white shadow-md transition-transform hover:scale-105"
@@ -141,7 +142,7 @@ export function DriverOrderPreview({
             className="h-12 w-full gap-2 bg-gold font-extrabold hover:bg-gold-dark"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <BadgeCheck size={16} />}
-            Terima Pesanan (+{rupiah(order.fare - 1000)})
+            Terima Pesanan (+{rupiah(order.fare - COMMISSION_PER_ORDER)})
           </Button>
         </div>
       </DialogContent>

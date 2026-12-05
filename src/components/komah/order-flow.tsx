@@ -75,7 +75,7 @@ function FareSummary({ b, estimate }: { b: FareBreakdownT; estimate?: boolean })
       </div>
       {estimate && (
         <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground">
-          Berdasarkan daftar harga resmi KOMAH. Waktu tunggu di tempat pembelian (makanan)
+          Berdasarkan daftar harga resmi Jekun. Waktu tunggu di tempat pembelian (makanan)
           ditambahkan driver saat pesanan selesai.
         </p>
       )}
@@ -353,7 +353,7 @@ export function OrderFlowView({ initialType }: { initialType?: OrderType }) {
             </div>
           )}
 
-          {/* Input tarif resmi — rincian aturan KOMAH */}
+          {/* Input tarif resmi — rincian aturan Jekun */}
           {type === "MAKANAN" && (
             <div className="mt-5 rounded-2xl border-2 border-unp/25 bg-unp-soft/30 p-4">
               <p className="text-sm font-extrabold text-unp-dark">Rincian pesanan makanan</p>

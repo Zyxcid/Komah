@@ -149,6 +149,12 @@ export interface DriverAdminT {
   createdAt: string;
   /** Pesanan yang sedang diantar sekarang. */
   activeOrders: number;
+  /** Setoran berjalan: jumlah pesanan selesai × Rp 1.000 − setoran diterima. */
+  setoranOutstanding: number;
+  /** Total pesanan selesai sepanjang akun (dasar setoran). */
+  setoranTrips: number;
+  /** Total setoran yang sudah diterima admin (Rp). */
+  setoranPaid: number;
 }
 
 /** Pesanan di monitor admin. */
@@ -194,5 +200,11 @@ export interface DriverDashboardT {
     ratingCount: number;
     isOnline: boolean;
     verifyStatus: "PENDING" | "VERIFIED" | "REJECTED" | null;
+    /** Setoran berjalan: jumlah pesanan selesai × Rp 1.000 − setoran diterima. */
+    setoranOutstanding: number;
+    /** Total pesanan selesai sepanjang akun (dasar setoran). */
+    setoranTrips: number;
+    /** Total setoran yang sudah diterima admin (Rp). */
+    setoranPaid: number;
   };
 }

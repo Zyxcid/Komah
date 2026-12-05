@@ -1,44 +1,47 @@
-# KOMAH — Panduan Uji Coba Pilot
+# Jekun — Panduan Uji Coba Pilot
 
-Pilot: **Senin, 9 November 2026** — 1 fakultas (target milestone: 45
-pesanan/hari), menyusul rollout penuh civitas UNP pada 7 Desember 2026 sesuai
-rencana 14 minggu.
+Pilot: **Januari 2027, 4 minggu di lingkaran teman sendiri** (tanggal pasti
+menyesuaikan jadwal kuliah). Bila hasilnya bagus: lanjut dipakai di lingkaran
+fakultas UNP bulan Februari 2027, bersamaan presentasi tugas akhir.
 
 Dokumen ini berisi checklist kesiapan, skenario uji, langkah onboarding
 driver, monitoring, dan kriteria sukses. Pendamping: [README.md](README.md)
 (fitur & menjalankan lokal) dan [DEPLOY.md](DEPLOY.md) (deploy, database
-Supabase, notifikasi).
+Neon, notifikasi, batas free plan).
 
-## 1. Checklist kesiapan (per 4 November 2026)
+## 1. Checklist kesiapan (per 3 Desember 2026)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Kode final tergabung di branch utama GitHub — rate-limit login, error boundary, higiene push saat logout, halaman akun demo, penyempurnaan UI | ✅ Selesai |
-| 2 | Deployment produksi aktif: Vercel + Supabase (komah.vercel.app) | ✅ Selesai |
-| 3 | Build produksi lolos tanpa error | ✅ Selesai (4 Nov) |
-| 4 | Dokumentasi deploy & README selaras dengan stack produksi (Supabase) | ✅ Selesai (4 Nov) |
-| 5 | Notifikasi sisi driver terverifikasi di perangkat nyata (2 perangkat) | ✅ Selesai (28 Okt) |
-| 6 | Notifikasi sisi penumpang terverifikasi di perangkat nyata | ⏳ Dijadwalkan 7 Nov |
-| 7 | Gladi bersih skenario uji S1–S6 bersama tim | ⏳ Dijadwalkan 8 Nov |
-| 8 | Akun uji & panduan singkat dibagikan ke peserta | ⏳ Sebelum 8 Nov |
+| 1 | Kode final tergabung di branch utama GitHub — rate-limit login, error boundary, higiene push saat logout, penyempurnaan UI | ✅ Selesai |
+| 2 | Deployment produksi aktif: Vercel + Neon (komah.vercel.app) | ✅ Selesai |
+| 3 | Build produksi lolos tanpa error | ✅ Selesai |
+| 4 | Dokumentasi deploy & README selaras dengan stack produksi (Neon-first) | ✅ Selesai (3 Des) |
+| 5 | Akun demo dihapus + `clean-pilot.ts` / `create-admin.ts` siap | ✅ Selesai (3 Des) |
+| 6 | Notifikasi sisi driver terverifikasi di perangkat nyata (2 perangkat) | ✅ Selesai |
+| 7 | Notifikasi side penumpang terverifikasi di perangkat nyata | ⏳ Sebelum pilot |
+| 8 | Gladi bersih skenario uji S1–S6 bersama tim | ⏳ Sebelum pilot |
+| 9 | Panduan singkat dibagikan ke peserta | ⏳ Sebelum pilot |
 
 ## 2. Peserta & peran
 
-- **Admin / pengawas**: Syahid (akun `admin@komah.id`) — memonitor verifikasi
-  KTM, lokasi jemput/antar, dan gangguan selama pilot.
-- **Driver pilot** (5 orang pertama): mulai dari akun demo `driver@komah.id`
-  ditambah calon driver nyata yang mendaftar sendiri (alur pendaftaran +
-  verifikasi KTM ikut teruji — lihat S1).
+- **Admin / pengawas**: Syahid (akun admin dibuat sendiri via
+  `npx tsx scripts/create-admin.ts` — sandi kuat, jangan dibagikan) —
+  memonitor verifikasi KTM, lokasi jemput/antar, dan gangguan selama pilot.
+- **Driver pilot** (5 orang pertama): teman-teman yang mendaftar sendiri
+  lewat halaman Daftar (alur pendaftaran + verifikasi KTM ikut teruji —
+  lihat S1).
 - **Penumpang**: mahasiswa & staf fakultas sasaran, memakai akun masing-masing.
 
-Akun demo (sandi `komah123`): `penumpang@komah.id`, `driver@komah.id`,
-`admin@komah.id` — daftar lengkap di README.
+Tidak ada akun demo — semua peserta memakai akun pribadi yang didaftarkan
+sendiri. Sebelum hari pertama pilot, jalankan `npx tsx scripts/clean-pilot.ts`
+untuk membuang sisa data uji.
 
 ## 3. Skenario uji
 
 | Kode | Skenario | Kriteria lolos |
 |---|---|---|
-| S1 | Pendaftaran + verifikasi KTM: calon driver mendaftar, mengunggah KTM (≤ 1 MB saat online), admin menyetujui | Akun berstatus driver; notifikasi "Verifikasi disetujui" diterima pendaftar |
+| S1 | Pendaftaran + verifikasi KTM: calon driver mendaftar, mengunggah KTM (otomatis dikompresi klien ≤ 512 KB saat online), admin menyetujui | Akun berstatus driver; notifikasi "Verifikasi disetujui" diterima pendaftar |
 | S2 | Pesanan ojek lengkap: penumpang memesan, driver online menerima, penumpang menutup aplikasi | Notifikasi "Pesanan baru" tiba di driver walau aplikasinya tertutup; penumpang menerima "Driver ditemukan", "Perjalanan dimulai", "Perjalanan selesai" |
 | S3 | Pesanan delivery barang: rute 2 tahap + detail barang | Alur dan tarif barang benar; status berakhir SELESAI dan masuk riwayat |
 | S4 | Pembatalan pesanan sebelum driver ditemukan | Pesanan batal rapi; notifikasi "Pesanan dibatalkan" diterima pihak terkait; driver/pesanan kembali ke kondisi semula |
@@ -50,7 +53,7 @@ Akun demo (sandi `komah123`): `penumpang@komah.id`, `driver@komah.id`,
 1. Buka komah.vercel.app → login → pilih mode **Driver**.
 2. Nyalakan toggle **Notifikasi pesanan** → ketuk **Izinkan** saat browser bertanya.
 3. iPhone (iOS 16.4+): Bagikan → **Tambah ke Layar Utama**, lalu selalu buka
-   KOMAH dari ikon tersebut.
+   Jekun dari ikon tersebut.
 4. Uji cepat: minta seorang penumpang membuat pesanan — pastikan bunyi dan
    notifikasi masuk.
 
@@ -65,17 +68,21 @@ Akun demo (sandi `komah123`): `penumpang@komah.id`, `driver@komah.id`,
 
 ## 6. Kriteria sukses pilot
 
-- Seluruh skenario S1–S6 lolos saat gladi bersih (8 Nov).
+- Seluruh skenario S1–S6 lolos saat gladi bersih sebelum hari pertama.
 - Tidak ada bug kritis yang menghentikan pesanan di hari pertama.
 - Notifikasi tiba di kedua sisi pada ≥ 95% pesanan.
-- ≥ 45 pesanan/hari di akhir minggu pertama (target milestone).
-- Evaluasi hasil & keputusan lanjut/tunda rollout: **12 November 2026**.
+- CU-hours Neon masih tersisa di akhir bulan (cek dashboard Neon;
+  hitungan awal: pemakaian 56–98 dari 100 — lihat DEPLOY.md).
+- Evaluasi hasil & keputusan lanjut/tunda ke lingkaran fakultas: akhir
+  minggu ke-4 pilot.
 
 ## 7. Catatan teknis ringan
 
-- Data demo lokal bisa direset kapan pun: `npm run db:reset` (jangan dipakai
-  di database produksi Supabase selama pilot berjalan).
-- Jangan bagikan sandi akun demo secara publik — proteksi brute-force
+- Data uji lokal bisa direset kapan pun: `npm run db:reset` (jangan dipakai
+  di database produksi Neon selama pilot berjalan).
+- Jangan bagikan sandi admin/peserta secara publik — proteksi brute-force
   mengunci akun 15 menit setelah 5 kali gagal.
-- Foto KTM di produksi maksimal 1 MB (disematkan sebagai data URL); kecilkan
-  ukuran foto bila ditolak.
+- Foto KTM di produksi otomatis dikompresi klien (maks 512 KB, disematkan
+  sebagai data URL); foto terlalu besar ditolak dengan pesan jelas.
+- Dashboard driver jangan dibiarkan terbuka semalaman — polling 4 detik
+  menjaga database Neon bangun dan memakan kuota CU-hours (lihat DEPLOY.md).

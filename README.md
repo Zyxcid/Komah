@@ -1,4 +1,4 @@
-# KOMAH — Ojek & Antar Daring Civitas UNP
+# Jekun — Ojek & Antar Daring Civitas UNP
 
 Aplikasi web bergaya **Gojek kampus** untuk warga Universitas Negeri Padang (UNP): pesan ojek penumpang, titip antar barang, dan pesan makanan kantin dengan **tarif transparan sejak awal** dan **pembayaran tunai saat tiba**. Driver adalah mahasiswa UNP terverifikasi KTM. Dilengkapi **peta OpenStreetMap** (pin jemput presisi + pelacakan posisi driver live) dan **notifikasi push**.
 
@@ -31,23 +31,28 @@ npm run dev
 
 Buka **http://localhost:3000** di browser. Selesai!
 
-> 📦 `.env` beserta database demo (`db/custom.db`, mode SQLite offline) sudah
-> termasuk di ZIP — tanpa setup apa pun, tanpa internet setelah `npm install`.
+> 📦 `.env` beserta database lokal (`db/custom.db`, mode SQLite offline, berisi
+> lokasi kampus UNP) sudah termasuk di ZIP — tanpa setup apa pun, tanpa internet
+> setelah `npm install`.
 >
-> 💡 Ingin langsung memakai PostgreSQL/Supabase (mis. untuk deploy)? Ganti
-> `DATABASE_URL` di `.env` dengan connection string dari
-> **[Supabase](https://supabase.com)** lalu `npm run db:push` — langkah detailnya di
-> [DEPLOY.md](DEPLOY.md). Mode database dipilih otomatis dari isi `DATABASE_URL`.
+> 💡 Ingin langsung memakai PostgreSQL (untuk deploy)? Ganti `DATABASE_URL`
+> di `.env` dengan connection string dari **[Neon](https://neon.com)**
+> (dipakai produksi sekarang; Supabase juga bisa) lalu `npm run db:push` —
+> langkah detailnya di [DEPLOY.md](DEPLOY.md). Mode database dipilih
+> otomatis dari isi `DATABASE_URL`.
 
-### Akun demo (sandi semuanya: `komah123`)
+### Akun
 
-| Peran | Email | Fungsi saat login |
-|---|---|---|
-| Penumpang | `penumpang@komah.id` | Beranda → pesan ojek/barang/makanan, lacak pesanan, riwayat, profil |
-| Driver | `driver@komah.id` | Dashboard driver: toggle online, pesanan masuk, terima/mulai/selesai |
-| Admin | `admin@komah.id` | Panel verifikasi KTM calon driver (setujui/tolak) |
+Tidak ada lagi akun demo — aman untuk pilot dengan pengguna sungguhan.
+Buat akun admin sendiri:
 
-Di halaman Masuk juga tersedia tiga tombol pintas untuk ketiga akun demo di atas.
+```bash
+npx tsx scripts/create-admin.ts "Nama Admin" admin@email.id 0812345678 "SandiKuat8+"
+```
+
+Penumpang dan driver mendaftar lewat halaman Daftar (driver menunggu
+verifikasi KTM oleh admin). Sebelum hari pertama pilot, bersihkan sisa
+data uji: `npx tsx scripts/clean-pilot.ts`.
 
 ---
 
@@ -61,8 +66,8 @@ npm run lint       # ESLint
 
 npm run db:generate # Menghasilkan Prisma Client (otomatis juga saat npm install)
 npm run db:push     # Sinkronkan skema tabel ke database (⚠️ perubahan skema bisa menghapus kolom terkait)
-npm run db:seed     # Menanam ulang data demo (20 lokasi, driver, akun, dsb.)
-npm run db:reset    # Hapus semua tabel + tanam ulang data demo (reset bersih)
+npm run db:seed     # Menanam ulang lokasi kampus (20 titik UNP, tanpa akun demo)
+npm run db:reset    # Hapus semua tabel + tanam ulang lokasi kampus (reset bersih)
 ```
 
 **Mulai dari nol?** Cukup jalankan `npm run db:reset`.
@@ -84,7 +89,7 @@ npm run db:reset    # Hapus semua tabel + tanam ulang data demo (reset bersih)
 - Pendaftaran dengan upload KTM → menunggu verifikasi admin
 - Toggle online/offline, pesanan masuk real-time, aksi terima/mulai/selesai, statistik pendapatan & perjalanan
 - **Kirim posisi otomatis** saat ada pesanan aktif: GPS browser bila tersedia, atau mode simulasi (ditandai "Posisi demo") bila GPS tidak aktif — penumpang selalu melihat driver bergerak di peta
-- **Notifikasi pesanan baru (Web Push)**: bunyi "ding-dong" + getar saat dashboard terbuka, dan notifikasi sistem/layar yang tetap masuk walau tab/aplikasi KOMAH ditutup — toggle "Notifikasi pesanan" di dashboard driver (panduan uji: [DEPLOY.md](DEPLOY.md))
+- **Notifikasi pesanan baru (Web Push)**: bunyi "ding-dong" + getar saat dashboard terbuka, dan notifikasi sistem/layar yang tetap masuk walau tab/aplikasi Jekun ditutup — toggle "Notifikasi pesanan" di dashboard driver (panduan uji: [DEPLOY.md](DEPLOY.md))
 
 **Notifikasi push untuk semua peran** (Web Push — tanpa gateway WhatsApp, gratis)
 - Pesanan baru → semua driver online; driver menerima/mulai/selesai → penumpang; driver baru mendaftar → admin; hasil verifikasi → driver
@@ -104,7 +109,7 @@ npm run db:reset    # Hapus semua tabel + tanam ulang data demo (reset bersih)
 - **Pembatalan oleh driver** (sebelum menjemput): pesanan kembali mencari driver lain — tidak hangus; penumpang diberi tahu dan pesanan di-broadcast ulang ke driver online
 - **Kedaluwarsa otomatis**: pesanan yang lebih dari 30 menit tidak ditemukan driver dibatalkan otomatis (dibersihkan "malas" saat aplikasi tersentuh — tanpa cron, cocok untuk serverless); penumpang menerima notifikasi
 
-**Tarif (daftar harga resmi KOMAH, dihitung dari jarak tempuh rute)**
+**Tarif (daftar harga resmi Jekun, dihitung dari jarak tempuh rute)**
 - Jarak tempuh: 100 m–2,2 km **Rp6.000**, bertambah bertingkat tiap 0,5 km hingga 10 km (Rp20.000), lalu per km utuh hingga 25 km (Rp55.000)
 - Tambahan hujan (pelanggan tetap minta jalan): ≤10 km **+Rp2.000**, >10 km **+Rp4.000**
 - Aturan antar makanan: porsi 3–4 **+Rp2.000** … ≥9 **+Rp5.000**; tempat pembelian ke-2 **+Rp1.000** … ≥5 **+Rp5.000**; waktu tunggu ≥7 menit **+Rp1.000** … ≥60 menit **+Rp8.000** (dipilih driver saat menyelesaikan pesanan); jam malam 22:30 **+Rp1.000**, 23:00 **+Rp2.000**, 00:00 **+Rp5.000**; hujan **+Rp2.000**
@@ -121,9 +126,9 @@ komah/
 │   ├── schema.prisma          # Skema PostgreSQL (produksi): User, Location,
 │   │                          # SavedAddress, Order, Setting, PushSubscription
 │   ├── schema.local.prisma    # Varian SQLite (dev offline) — dipilih otomatis
-│   └── seed.ts                # Data demo: lokasi UNP, driver, akun, pesanan
+│   └── seed.ts                # Seed pilot: lokasi kampus UNP (tanpa akun demo)
 ├── public/
-│   ├── logo.svg               # Logo KOMAH
+│   ├── logo.svg               # Logo Jekun
 │   ├── sw.js                  # Service worker: cache shell + Web Push driver
 │   ├── manifest.webmanifest   # Manifest PWA (Tambah ke Layar Utama)
 │   └── uploads/               # Hasil upload KTM/avatar (via API)
@@ -144,7 +149,7 @@ komah/
 │   │       ├── push/          # langganan Web Push (config/subscribe/unsubscribe)
 │   │       └── locations/, upload/, drivers/
 │   ├── components/
-│   │   ├── komah/             # Komponen aplikasi KOMAH
+│   │   ├── komah/             # Komponen aplikasi Jekun
 │   │   │   ├── welcome.tsx    # Gerbang masuk (Masuk/Daftar)
 │   │   │   ├── auth-view.tsx  # Login & registrasi (+ upload KTM driver)
 │   │   │   ├── shell.tsx      # Navigasi bawah (mobile) & atas (desktop)
@@ -165,7 +170,7 @@ komah/
 │                               # jarak + surcharge), db (Prisma client),
 │                               # push (pengirim Web Push sisi server),
 │                               # types, utils
-├── db/custom.db               # Database SQLite demo (dev offline)
+├── db/custom.db               # Database SQLite dev offline (lokasi kampus)
 ├── .env                       # DATABASE_URL + kunci VAPID (siap pakai)
 ├── package.json
 └── next.config.ts, tsconfig.json, tailwind.config.ts, ...
@@ -177,7 +182,7 @@ komah/
 
 - **Peta gratis tanpa API key**: [Leaflet](https://leafletjs.com) + tile [OpenStreetMap](https://www.openstreetmap.org) + rute jalan dari [OSRM demo server](https://router.project-osrm.org) — semuanya tanpa biaya dan tanpa kartu kredit. Jika server OSRM tidak terjangkau, peta otomatis beralih ke garis lurus antar titik.
 - **Koordinat lokasi** di `prisma/seed.ts` adalah titik approx di sekitar kampus UNP Air Tawar untuk keperluan demo — presisikan langsung di file tersebut lalu `npm run db:reset`.
-- **Notifikasi push (menggantikan gateway WhatsApp)**: memakai standar Web Push + VAPID (tanpa layanan berbayar). Driver berlangganan lewat toggle di dashboard, penumpang lewat kartu Notifikasi Pesanan di Profil — keduanya lewat service worker (`public/sw.js`); server mengirim lewat `src/lib/push.ts` saat pesanan dibuat/diupdate. Langganan kadaluarsa otomatis dibersihkan. Di Android Chrome notifikasi masuk seperti aplikasi biasa walau browser ditutup; di iPhone butuh iOS 16.4+ dan KOMAH dipasang ke layar utama (PWA).
+- **Notifikasi push (menggantikan gateway WhatsApp)**: memakai standar Web Push + VAPID (tanpa layanan berbayar). Driver berlangganan lewat toggle di dashboard, penumpang lewat kartu Notifikasi Pesanan di Profil — keduanya lewat service worker (`public/sw.js`); server mengirim lewat `src/lib/push.ts` saat pesanan dibuat/diupdate. Langganan kadaluarsa otomatis dibersihkan. Di Android Chrome notifikasi masuk seperti aplikasi biasa walau browser ditutup; di iPhone butuh iOS 16.4+ dan Jekun dipasang ke layar utama (PWA).
 - **Autentikasi tanpa layanan luar**: password di-hash dengan `scrypt`, sesi berupa cookie bertanda tangan HMAC — tidak butuh Auth0/Supabase.
 - **Real-time ringan**: antarmuka memakai *polling* (4–8 detik) sehingga tidak memerlukan server WebSocket terpisah. Posisi driver dikirim tiap 8 detik dari dashboard driver (GPS browser; bila GPS tidak tersedia otomatis memakai simulasi yang ditandai "Posisi demo").
 - **Font**: `Plus Jakarta Sans` dimuat via `next/font/google` — dev/build pertama membutuhkan koneksi internet; setelah ter-cache, bisa offline.
@@ -200,7 +205,7 @@ Edit daftar lokasi (beserta koordinat `lat`/`lng`) di `prisma/seed.ts`, lalu `np
 1. Pastikan toggle notifikasi menyala (driver: di dashboard; penumpang: kartu Notifikasi Pesanan di Profil) dan izin notifikasi browser diizinkan (ikon kunci di address bar).
 2. Jalankan `node scripts/push-test.mjs` untuk uji kirim tanpa membuat pesanan.
 3. Cek `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` terisi di `.env` (atau di Vercel Environment Variables bila versi deploy).
-4. iPhone: pasang dulu KOMAH ke layar utama (Bagikan → Tambah ke Layar Utama), iOS 16.4+.
+4. iPhone: pasang dulu Jekun ke layar utama (Bagikan → Tambah ke Layar Utama), iOS 16.4+.
 5. Mode incognito tidak bisa menerima push — pakai jendela biasa untuk driver.
 
 **Berganti database SQLite ↔ Supabase?**
@@ -209,11 +214,11 @@ Cukup ganti `DATABASE_URL` di `.env` — `scripts/select-schema.mjs` memilih sch
 **Gagal build karena unduhan font (offline)?**
 Pastikan terhubung internet saat `npm run dev`/`build` pertama kali; Next.js akan meng-cache font setelahnya.
 
-**Lupa sandi akun demo?**
-Semua akun demo memakai `komah123`, atau reset seluruh data dengan `npm run db:reset`.
+**Lupa sandi admin?**
+Buat ulang akun admin baru dengan `npx tsx scripts/create-admin.ts` (email lama tidak bisa ditimpa — ganti email, atau hapus akun lama lewat panel admin/database).
 
 **Mau deploy ke internet (gratis)?**
-Ikuti [DEPLOY.md](DEPLOY.md) — Vercel + database PostgreSQL gratis di Supabase, tanpa kartu kredit.
+Ikuti [DEPLOY.md](DEPLOY.md) — Vercel + database PostgreSQL gratis di Neon (yang dipakai sekarang; Supabase juga bisa), tanpa kartu kredit.
 
 **Mau pakai Bun?**
 `bun install && bun run dev` juga berfungsi (proyek ini awalnya dikembangkan dengan Bun).

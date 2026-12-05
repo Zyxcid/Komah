@@ -1,4 +1,4 @@
-// Tarif resmi KOMAH — "Daftar Harga Bike & Delivery" dari admin KOMAH
+// Tarif resmi Jekun — "Daftar Harga Bike & Delivery" dari admin Jekun
 // (diberlakukan 15 November 2026). Menggantikan sistem tarif zona lama:
 // kini berbasis JARAK TEMPUH rute + surcharge resmi (hujan, porsi, tempat
 // pembelian, waktu tunggu, jam malam).
@@ -179,6 +179,19 @@ export function waitingSurcharge(minutes: number, cfg: FareConfig = DEFAULT_FARE
 
 /** Ambang pilihan waktu tunggu di aplikasi driver (menit — bukan uang). */
 export const WAITING_CHOICES = [0, 7, 15, 22, 30, 37, 45, 52, 60] as const;
+
+/**
+ * Potongan platform per pesanan selesai (Rp). Dikumpulkan driver lewat
+ * setoran mingguan (fitur Setoran, model Deposit) — jangan dipotong dari
+ * pembayaran penumpang. Angka ini dipakai di dashboard driver, statistik,
+ * dan perhitungan setoran berjalan.
+ *
+ * Catatan kepatuhan: Perpres 27/2026 Pasal 12 membatasi biaya layanan
+ * aplikasi maks 8% dari tarif — Rp 1.000 pada tarif Rp 6.000 = 16,7%,
+ * Rp 12.000 = 8,3%, Rp 15.000+ = ≤ 6,7%. Kalau Jekun dipublikasikan
+ * luas, pertimbangkan min(Rp 1.000, 8% × tarif). Lihat DEPLOY.md.
+ */
+export const COMMISSION_PER_ORDER = 1000;
 
 /**
  * Jam malam (antar makanan): 22:30 / 23:00 / 00:00–05:00 WIB

@@ -1,7 +1,7 @@
 "use client";
 
 // Toggle notifikasi push di halaman Profil: langganan Web Push agar pengguna
-// tetap tahu update pesanan walau aplikasi KOMAH ditutup. Driver juga punya
+// tetap tahu update pesanan walau aplikasi Jekun ditutup. Driver juga punya
 // toggle khusus di dashboard (lengkap dengan bunyi pesanan baru); keduanya
 // mengelola langganan yang sama (kunci localStorage yang sama).
 
@@ -24,7 +24,7 @@ export function PushToggleCard() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      // iPhone hanya bisa push bila KOMAH dipasang ke layar utama (PWA).
+      // iPhone hanya bisa push bila Jekun dipasang ke layar utama (PWA).
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const standalone =
         window.matchMedia("(display-mode: standalone)").matches ||
@@ -104,7 +104,7 @@ export function PushToggleCard() {
         setOn(true);
         toast({
           title: "Notifikasi aktif",
-          description: "Kamu akan dikabari walau aplikasi KOMAH sedang ditutup.",
+          description: "Kamu akan dikabari walau aplikasi Jekun sedang ditutup.",
         });
       } else {
         const endpoint = await removePushSubscription();
@@ -126,7 +126,7 @@ export function PushToggleCard() {
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">Notifikasi Pesanan</h2>
           {iosPwaHint && (
             <p className="mt-1 text-[11px] leading-relaxed text-gold-dark">
-              iPhone: pasang KOMAH ke layar utama (Bagikan → Tambah ke Layar Utama) agar notifikasi berfungsi.
+              iPhone: pasang Jekun ke layar utama (Bagikan → Tambah ke Layar Utama) agar notifikasi berfungsi.
             </p>
           )}
         </div>

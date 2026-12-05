@@ -33,7 +33,7 @@ export function HistoryView() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-10 pt-6 sm:px-6">
       <h1 className="text-xl font-extrabold sm:text-2xl">Riwayat Pesanan</h1>
-      <p className="mt-1.5 text-sm text-muted-foreground">Semua pesanan yang pernah kamu buat di KOMAH.</p>
+      <p className="mt-1.5 text-sm text-muted-foreground">Semua pesanan yang pernah kamu buat di Jekun.</p>
 
       <div className="mt-6 space-y-7">
         {loading && (

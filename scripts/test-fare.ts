@@ -1,4 +1,4 @@
-// Uji src/lib/fare.ts terhadap "Daftar Harga Bike & Delivery" resmi KOMAH.
+// Uji src/lib/fare.ts terhadap "Daftar Harga Bike & Delivery" resmi Jekun.
 // Menjalankan: npx tsx scripts/test-fare.ts
 
 import {

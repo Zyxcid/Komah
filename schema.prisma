@@ -3,9 +3,9 @@ generator client {
 }
 
 datasource db {
-  // PostgreSQL untuk produksi (Vercel + Neon/Supabase).
-  // Untuk dev lokal: DATABASE_URL=postgresql://... di .env
-  // (sebelumnya SQLite — lihat DEPLOY.md untuk langkah migrasi)
+  // PostgreSQL untuk produksi (Vercel + Supabase).
+  // Untuk dev lokal offline: pakai prisma/schema.local.prisma (SQLite) —
+  // scripts/select-schema.mjs memilih otomatis dari DATABASE_URL (lihat DEPLOY.md).
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
@@ -29,6 +29,11 @@ model User {
   ktmUrl         String?
   verifyStatus   String?  // PENDING | VERIFIED | REJECTED (driver only)
   isOnline       Boolean  @default(false)
+  // Pemblokiran oleh admin (pelanggaran aturan): login tetap boleh, tapi
+  // driver tidak bisa online / menerima pesanan baru.
+  banned         Boolean  @default(false)
+  banReason      String?
+  bannedAt       DateTime?
   rating         Float    @default(0)
   ratingCount    Int      @default(0)
   totalTrips     Int      @default(0)
@@ -41,13 +46,18 @@ model User {
   drives         Order[]  @relation("DriverOrders")
   addresses      SavedAddress[]
   pushSubs       PushSubscription[]
+  reportsMade    Report[] @relation("ReporterReports")
+  reportsAgainst Report[] @relation("TargetReports")
+  deposits       Deposit[] @relation("DriverDeposits")
 }
 
 model Location {
   id         String   @id @default(cuid())
   name       String
   category   String   // KAMPUS | KOS | PUBLIK
-  fare       Int      // tarif dari/ke pusat kampus (Rp)
+  // Kolom usang (legacy): tarif zona lama — TIDAK dipakai lagi.
+  // Tarif kini dihitung dari jarak tempuh (lihat src/lib/fare.ts).
+  fare       Int      @default(6000)
   isPopular  Boolean  @default(false)
   lat        Float?   // koordinat peta (approx, untuk Leaflet/OSM)
   lng        Float?
@@ -68,21 +78,9 @@ model SavedAddress {
   createdAt  DateTime @default(now())
 }
 
-// Langganan Web Push browser driver (satu baris per browser yang mengaktifkan
-// notifikasi). Endpoint unik — upsert agar langganan ulang tidak menduplikasi.
-model PushSubscription {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  endpoint  String   @unique
-  p256dh    String
-  auth      String
-  createdAt DateTime @default(now())
-}
-
 model Order {
   id             String    @id @default(cuid())
-  code           String    @unique // KMH-XXXX
+  code           String    @unique // JK-XXXX
   userId         String
   user           User      @relation("UserOrders", fields: [userId], references: [id])
   driverId       String?
@@ -108,8 +106,21 @@ model Order {
   driverLng      Float?
   driverPosAt    DateTime?
 
-  fare           Int       // total tarif (Rp)
-  paymentMethod  String    @default("TUNAI")
+  // ==== Tarif resmi (jarak tempuh + surcharge, sejak 15 Nov 2026) ====
+  // Jarak rute yang dipakai menghitung tarif (meter; null = tak ada
+  // koordinat → tarif minimum 100 m–2,2 km).
+  distanceMeters Int?
+  rain           Boolean @default(false) // pelanggan tetap minta jalan saat hujan
+  // Aturan Food Delivery (hanya MAKANAN):
+  portions       Int?    // jumlah porsi/bungkus (1–2 normal)
+  places         Int?    // jumlah tempat pembelian
+  waitingMinutes Int?    // lama driver menunggu (diisi saat complete)
+  // Rincian tarif resmi saat pesanan dibuat (JSON FareBreakdown) —
+  // ditampilkan apa adanya di detail pesanan.
+  fareBreakdown  Json?
+  // Total tarif akhir (Rp) — diperbarui bila waktu tunggu ditambahkan.
+  fare           Int     // total tarif (Rp)
+  paymentMethod  String  @default("TUNAI")
   status         String    @default("MENCARI") // MENCARI | DIKONFIRMASI | BERJALAN | SELESAI | DIBATALKAN
   rating         Int?
   review         String?
@@ -119,10 +130,64 @@ model Order {
   startedAt      DateTime?
   completedAt    DateTime?
   cancelledAt    DateTime?
+  reports        Report[] @relation("OrderReports")
+}
+
+// Laporan pelanggaran dari pengguna — dua arah: penumpang → driver atau
+// driver → penumpang, terkait satu pesanan. Satu laporan per pesanan per
+// pelapor (unique); admin menindak lewat panel Laporan (blokir dsb.).
+model Report {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation("OrderReports", fields: [orderId], references: [id])
+  reporterId String
+  reporter   User      @relation("ReporterReports", fields: [reporterId], references: [id])
+  targetId   String
+  target     User      @relation("TargetReports", fields: [targetId], references: [id])
+  reason     String    // kategori pelanggaran (pilihan tetap dari UI)
+  note       String?   // uraian tambahan pelapor (opsional)
+  status     String    @default("OPEN") // OPEN | RESOLVED
+  resolution String?   // catatan admin saat menutup laporan
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([orderId, reporterId])
+  @@index([status])
 }
 
 // Pengaturan aplikasi yang dapat diubah admin (mis. tarif dasar).
 model Setting {
   key   String @id
   value String
+}
+
+// ==== Setoran driver (buku kas manual) ====
+// Potongan Rp 1.000/pesanan terakumulasi sebagai "setoran berjalan" driver.
+// Setelah admin menerima transfer mingguan, dibuat baris Deposit di sini —
+// saldo setoran berjalan dihitung: (total potongan pesanan selesai) −
+// (jumlah Deposit yang diterima). Model sengaja sederhana (bukan per-pesanan)
+// supaya cocok untuk pilot 4 minggu: mudah diaudit, sulit salah.
+model Deposit {
+  id         String   @id @default(cuid())
+  driverId   String
+  driver     User     @relation("DriverDeposits", fields: [driverId], references: [id])
+  amount     Int      // Rp yang diterima admin
+  note       String?  // catatan admin (mis. kanal: transfer/QRIS/tunai)
+  createdAt  DateTime @default(now())
+
+  @@index([driverId])
+}
+
+// Langganan Web Push per perangkat driver — untuk notifikasi pesanan baru
+// walau tab/aplikasi Jekun sedang ditutup (service worker + VAPID).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique // URL push service browser (unik per perangkat+browser)
+  p256dh    String   // kunci enkripsi publik langganan
+  auth      String   // secret auth langganan
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

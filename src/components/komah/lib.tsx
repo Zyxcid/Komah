@@ -9,7 +9,6 @@ export type Route =
   | { name: "landing" }
   | { name: "login" }
   | { name: "register" }
-  | { name: "demo-accounts" }
   | { name: "home" }
   | { name: "order"; type?: OrderType }
   | { name: "order-detail"; code: string }
@@ -38,8 +37,8 @@ export function parseHash(): { route: Route; query: URLSearchParams } {
       return { route: { name: "login" }, query };
     case "daftar":
       return { route: { name: "register" }, query };
-    case "akun-demo":
-      return { route: { name: "demo-accounts" }, query };
+    // "akun-demo" (kredensial akun uji) dihapus — halaman publik berisi
+    // kredensial admin tidak layak tampil di pilot sungguhan.
     case "beranda":
       return { route: { name: "home" }, query };
     case "pesan": {
@@ -280,7 +279,7 @@ export function homeRouteName(me: MeT | null): string {
 
 // ===================== Tautan chat WhatsApp =====================
 // Tombol "telepon" di aplikasi membuka chat WA (bukan dialer) karena kolom
-// nomor HP di KOMAH memang berlabel "No. HP (WhatsApp)". Nomor dinormalkan
+// nomor HP di Jekun memang berlabel "No. HP (WhatsApp)". Nomor dinormalkan
 // ke format 62xxx; pesan opsional terisi otomatis (mis. kode pesanan).
 export function waLink(phone: string | null | undefined, message?: string) {
   if (!phone) return null;
@@ -452,6 +451,58 @@ export async function apiCall<T = unknown>(
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, data };
+}
+
+// ===================== Unggah foto (dengan kompresi browser) =====================
+// Foto avatar (256×256, ~30-80 KB) dan KTM (sisi panjang 1024 px, ~100-200 KB)
+// diskalakan di browser sebelum dikirim, supaya kolom database & bandwidth
+// polling tidak membengkak (lihat catatan di /api/upload).
+function scaleImage(file: File, maxSize: number, mime: string, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("Berkas harus berupa gambar."));
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Browser tidak mendukung kompresi gambar."));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("Gagal memproses gambar."))),
+        mime,
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Gambar tidak dapat dibaca."));
+    };
+    img.src = url;
+  });
+}
+
+/** Unggah avatar — dikompresi kecil (kotak 256px, WebP). */
+export async function uploadAvatar(file: File): Promise<string> {
+  const blob = await scaleImage(file, 256, "image/webp", 0.85);
+  return uploadFile(new File([blob], "avatar.webp", { type: "image/webp" }));
+}
+
+/** Unggah foto KTM — dikompresi sisi panjang 1024 px (JPEG). */
+export async function uploadKtm(file: File): Promise<string> {
+  const blob = await scaleImage(file, 1024, "image/jpeg", 0.8);
+  return uploadFile(new File([blob], "ktm.jpg", { type: "image/jpeg" }));
 }
 
 export async function uploadFile(file: File): Promise<string> {

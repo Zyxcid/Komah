@@ -20,6 +20,27 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
 
   const body = await req.json();
   const action = body.action as string;
+
+  // ==== Catat setoran diterima (buku kas manual) ====
+  // Admin klik "Setoran diterima" setelah driver transfer (kanal apa pun:
+  // transfer bank/QRIS/tunai — cukup dicatat di note). Saldo setoran
+  // berjalan driver otomatis turun (lihat /api/admin/drivers).
+  if (action === "deposit") {
+    const amount = Math.round(Number(body.amount));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return NextResponse.json({ error: "Nominal setoran tidak valid." }, { status: 400 });
+    }
+    if (amount > 100_000_000) {
+      return NextResponse.json({ error: "Nominal tidak masuk akal (maks Rp 100 juta)." }, { status: 400 });
+    }
+    const note = String(body.note || "").trim().slice(0, 200) || null;
+    const deposit = await db.deposit.create({ data: { driverId: id, amount, note } });
+    return NextResponse.json({
+      deposit,
+      message: `Setoran ${amount.toLocaleString("id-ID")} dari ${driver.name} dicatat.`,
+    });
+  }
+
   if (!["ban", "unban"].includes(action)) {
     return NextResponse.json({ error: "Parameter tidak valid." }, { status: 400 });
   }

@@ -4,7 +4,7 @@
 // statistik perjalanan, status online/verifikasi, dan status blokir.
 // Admin dapat memblokir driver yang melanggar aturan (dengan alasan,
 // kabar via push) dan membuka blokirnya kembali. Kontak cepat via
-// WhatsApp tetap memakai kanal resmi KOMAH.
+// WhatsApp tetap memakai kanal resmi Jekun.
 
 import { useMemo, useState } from "react";
 import {
@@ -19,6 +19,7 @@ import {
   Star,
   TrendingUp,
   Users,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,6 +66,12 @@ export function AdminDriversView() {
   const [banTarget, setBanTarget] = useState<DriverAdminT | null>(null);
   const [reason, setReason] = useState("");
   const [banBusy, setBanBusy] = useState(false);
+
+  // Dialog setoran diterima (buku kas manual).
+  const [depTarget, setDepTarget] = useState<DriverAdminT | null>(null);
+  const [depAmount, setDepAmount] = useState("");
+  const [depNote, setDepNote] = useState("");
+  const [depBusy, setDepBusy] = useState(false);
 
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -114,6 +121,31 @@ export function AdminDriversView() {
       return;
     }
     toast({ title: "Blokir dibuka", description: res.message });
+    refetch();
+  }
+
+  async function submitDeposit() {
+    if (!depTarget) return;
+    const amount = Math.round(Number(depAmount));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast({ title: "Nominal tidak valid", variant: "destructive" });
+      return;
+    }
+    setDepBusy(true);
+    const { ok, data: res } = await apiCall(`/api/admin/drivers/${depTarget.id}`, "PATCH", {
+      action: "deposit",
+      amount,
+      note: depNote,
+    });
+    setDepBusy(false);
+    if (!ok) {
+      toast({ title: "Gagal mencatat setoran", description: res.error, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Setoran dicatat", description: res.message });
+    setDepTarget(null);
+    setDepAmount("");
+    setDepNote("");
     refetch();
   }
 
@@ -239,6 +271,11 @@ export function AdminDriversView() {
                         Sedang mengantar {d.activeOrders} pesanan
                       </span>
                     )}
+                    {d.setoranOutstanding > 0 && (
+                      <span className="rounded-full bg-unp-soft px-2 py-0.5 text-[10px] font-extrabold text-unp-dark">
+                        Setoran berjalan {rupiah(d.setoranOutstanding)} ({d.setoranTrips} pesanan)
+                      </span>
+                    )}
                   </div>
 
                   {d.banned && d.banReason && (
@@ -250,9 +287,23 @@ export function AdminDriversView() {
 
                 {/* Aksi */}
                 <div className="flex shrink-0 flex-col gap-1.5">
+                  {d.setoranOutstanding > 0 && (
+                    <button
+                      onClick={() => {
+                        setDepTarget(d);
+                        setDepAmount(String(d.setoranOutstanding));
+                        setDepNote("");
+                      }}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-unp-dark transition-colors hover:bg-unp-soft"
+                      aria-label={`Catat setoran dari ${d.name}`}
+                      title={`Catat setoran (${rupiah(d.setoranOutstanding)})`}
+                    >
+                      <Wallet size={16} />
+                    </button>
+                  )}
                   <button
                     onClick={() => {
-                      const link = waLink(d.phone, `Halo ${d.name}, kami dari admin KOMAH.`);
+                      const link = waLink(d.phone, `Halo ${d.name}, kami dari admin Jekun.`);
                       if (link) window.open(link, "_blank");
                     }}
                     className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-emerald-50 hover:text-emerald-600"
@@ -324,6 +375,61 @@ export function AdminDriversView() {
             <Button onClick={submitBan} disabled={banBusy || reason.trim().length < 4} className="gap-2 bg-red-600 font-extrabold hover:bg-red-700">
               {banBusy ? <Loader2 size={15} className="animate-spin" /> : <Ban size={15} />}
               Ya, Blokir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Dialog setoran diterima (buku kas manual) */}
+      <Dialog open={!!depTarget} onOpenChange={(o) => !o && setDepTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Wallet size={17} className="text-unp" /> Setoran diterima dari {depTarget?.name}?
+            </DialogTitle>
+            <DialogDescription>
+              Setoran berjalan saat ini {rupiah(depTarget?.setoranOutstanding || 0)} (Rp 1.000 ×{" "}
+              {depTarget?.setoranTrips ?? 0} pesanan selesai, sudah disetor {rupiah(depTarget?.setoranPaid || 0)}).
+              Setelah dicatat, saldo setoran berjalan driver turun.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="dep-amount" className="font-semibold">
+              Nominal diterima (Rp)
+            </Label>
+            <Input
+              id="dep-amount"
+              type="number"
+              inputMode="numeric"
+              min={1000}
+              max={100000000}
+              value={depAmount}
+              onChange={(e) => setDepAmount(e.target.value)}
+              className="border-2"
+              autoFocus
+            />
+            <Label htmlFor="dep-note" className="font-semibold">
+              Catatan kanal (opsional)
+            </Label>
+            <Input
+              id="dep-note"
+              value={depNote}
+              onChange={(e) => setDepNote(e.target.value)}
+              placeholder="cth: transfer BCA / QRIS / tunai rapat mingguan"
+              className="border-2"
+              maxLength={200}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDepTarget(null)} className="border-2 font-bold">
+              Batal
+            </Button>
+            <Button
+              onClick={submitDeposit}
+              disabled={depBusy || !Number.isFinite(Number(depAmount)) || Number(depAmount) <= 0}
+              className="gap-2 bg-unp font-extrabold hover:bg-unp-dark"
+            >
+              {depBusy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+              Catat Setoran
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { PIN_DETAIL_RE, apiCall, navigate, uploadFile, useApi, useAuth } from "./lib";
+import { PIN_DETAIL_RE, apiCall, navigate, uploadAvatar, uploadKtm, useApi, useAuth } from "./lib";
 import { LocationPicker } from "./location-picker";
 import { PushToggleCard } from "./push-toggle";
 import { UserAvatar, VerifiedBadge } from "./bits";
@@ -89,7 +89,7 @@ export function ProfileView() {
     if (!file) return;
     setUploadingAvatar(true);
     try {
-      const url = await uploadFile(file);
+      const url = await uploadAvatar(file);
       const { ok, data } = await apiCall("/api/profile", "PATCH", { avatarUrl: url });
       if (!ok) throw new Error(data.error);
       await refresh();
@@ -158,7 +158,7 @@ export function ProfileView() {
     }
     setDrvUploading(true);
     try {
-      const url = await uploadFile(file);
+      const url = await uploadKtm(file);
       setDrvKtm(url);
       toast({ title: "KTM terunggah", description: "Foto KTM berhasil diunggah." });
     } catch (err) {
@@ -412,7 +412,7 @@ export function ProfileView() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold text-foreground">
-              {isRejectedDriver ? "Ajukan Ulang Verifikasi Driver" : "Jadi Driver KOMAH"}
+              {isRejectedDriver ? "Ajukan Ulang Verifikasi Driver" : "Jadi Driver Jekun"}
             </span>
             <span className="mt-0.5 block truncate text-xs text-muted-foreground">
               {isRejectedDriver

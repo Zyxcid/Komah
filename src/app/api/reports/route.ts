@@ -66,6 +66,6 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     report,
-    message: "Laporan terkirim ke admin KOMAH. Terima kasih sudah menjaga layanan tetap aman.",
+    message: "Laporan terkirim ke admin Jekun. Terima kasih sudah menjaga layanan tetap aman.",
   });
 }

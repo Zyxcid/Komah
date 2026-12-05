@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { calcOfficialFare } from "@/lib/fare";
+import { calcOfficialFare, COMMISSION_PER_ORDER } from "@/lib/fare";
 import { getFareConfig } from "@/lib/fare-config";
 import { expireStaleMencariOrders } from "@/lib/order-expiry";
 import {
@@ -253,7 +253,7 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
     });
     await db.user.update({
       where: { id: user.id },
-      data: { totalTrips: { increment: 1 }, totalEarnings: { increment: finalFare - 1000 } },
+      data: { totalTrips: { increment: 1 }, totalEarnings: { increment: finalFare - COMMISSION_PER_ORDER } },
     });
     if (order.user) {
       await sendPushToUser(order.user.id, msgOrderCompleted({ code: order.code, fare: finalFare })).catch(() => {});

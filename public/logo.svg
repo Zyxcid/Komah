@@ -1,29 +1,40 @@
-<?xml version="1.0" encoding="utf-8"?>
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 viewBox="0 0 30 30" style="enable-background:new 0 0 30 30;" xml:space="preserve">
-<defs>
-  <style type="text/css">
-    .st194{fill:#2D2D2D;stroke:#FFFFFF;stroke-width:0.6317;stroke-miterlimit:10;}
-    .st23{fill:#FFFFFF;}
-
-    .z-breathe {
-      animation: breathe 2.5s ease-in-out infinite;
-    }
-
-    @keyframes breathe {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 1; }
-    }
-  </style>
-</defs>
-
-<g>
-  <path class="st194" d="M24.51,28.51H5.49c-2.21,0-4-1.79-4-4V5.49c0-2.21,1.79-4,4-4h19.03c2.21,0,4,1.79,4,4v19.03
-    C28.51,26.72,26.72,28.51,24.51,28.51z"/>
-  <g class="z-breathe">
-    <path class="st23" d="M15.47,7.1l-1.3,1.85c-0.2,0.29-0.54,0.47-0.9,0.47h-7.1V7.09C6.16,7.1,15.47,7.1,15.47,7.1z"/>
-    <polygon class="st23" points="24.3,7.1 13.14,22.91 5.7,22.91 16.86,7.1"/>
-    <path class="st23" d="M14.53,22.91l1.31-1.86c0.2-0.29,0.54-0.47,0.9-0.47h7.09v2.33H14.53z"/>
-  </g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7A200"/>
+      <stop offset="1" stop-color="#D28A00"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#bg)" stroke="#431407" stroke-width="2.5"/>
+  
+  <!-- cangkang helm -->
+  <path d="M 17.200000000000003 46.0
+           C 17.200000000000003 25.2, 34.0 12.0, 49.2 12.0
+           C 64.4 12.0, 77.2 23.599999999999998, 77.2 42.8
+           C 77.2 61.2, 65.2 72.0, 50.0 72.0
+           C 34.0 72.0, 17.200000000000003 65.2, 17.200000000000003 46.0 Z"
+        fill="#F7A200" stroke="#431407" stroke-width="2.200" stroke-linejoin="round"/>
+  <!-- pelindung dagu -->
+  <path d="M 17.200000000000003 46.0 C 18.0 54.8, 24.0 62.0, 32.0 64.4
+           L 32.0 38.8 C 25.2 38.0, 19.599999999999998 41.2, 17.200000000000003 46.0 Z"
+        fill="#D28A00" stroke="#431407" stroke-width="1.600" stroke-linejoin="round"/>
+  <!-- kaca depan (visor) -->
+  <path d="M 50.0 12.0
+           C 63.6 12.0, 74.0 21.200000000000003, 76.4 38.0
+           L 58.0 39.6
+           C 50.8 40.4, 46.8 45.2, 46.8 50.8
+           C 46.8 64.0, 58.0 70.8, 68.0 68.4
+           C 62.8 74.8, 52.4 77.2, 44.0 74.8
+           C 34.8 72.0, 29.2 63.6, 29.2 54.0
+           C 29.2 36.4, 38.0 17.200000000000003, 50.0 12.0 Z"
+        fill="#C2410C" stroke="#431407" stroke-width="1.800" stroke-linejoin="round"/>
+  <!-- kilau kaca -->
+  <path d="M 58.0 22.799999999999997 C 65.2 25.2, 70.0 31.599999999999998, 70.8 38.8"
+        fill="none" stroke="#FFFFFF" stroke-width="2.400" stroke-linecap="round" opacity=".75"/>
+  <!-- garis aksen di helm -->
+  <path d="M 24.0 57.2 C 34.0 62.0, 48.0 62.0, 57.2 57.2"
+        fill="none" stroke="#431407" stroke-width="2.000" stroke-linecap="round" opacity=".28"/>
+  <!-- panah laju (speed) -->
+  <path d="M 8.0 74.8 L 34.0 74.8 L 29.2 81.2 L 34.0 74.8 L 29.2 68.4 Z"
+        fill="#F7A200" stroke="#431407" stroke-width="2.000" stroke-linejoin="round"/>
 </svg>

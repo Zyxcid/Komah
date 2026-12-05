@@ -1,4 +1,4 @@
-// ===================== Notifikasi WhatsApp (KOMAH) =====================
+// ===================== Notifikasi WhatsApp (Jekun) =====================
 // Mengirim pesan WA via Fonnte (https://fonnte.com) — penyedia gateway WA
 // asal Indonesia berbiaya rendah. Tanpa token (mode pengembangan), pesan
 // hanya dicetak ke log server sehingga alur tetap bisa diuji lokal.
@@ -53,10 +53,10 @@ export function waNewOrderForDriver(o: {
   fare: number;
 }) {
   return [
-    "[KOMAH] Pesanan baru masuk!",
+    "[Jekun] Pesanan baru masuk!",
     `${TYPE_LABEL[o.type] || o.type} • ${o.pickupName} → ${o.destName}`,
     `Tarif ${rupiahWA(o.fare)} (tunai) • Kode: ${o.code}`,
-    "Buka aplikasi KOMAH untuk menerima pesanan.",
+    "Buka aplikasi Jekun untuk menerima pesanan.",
   ].join("\n");
 }
 
@@ -69,17 +69,17 @@ export function waOrderAccepted(o: {
   fare: number;
 }) {
   return [
-    "[KOMAH] Driver ditemukan!",
+    "[Jekun] Driver ditemukan!",
     `${o.driverName} (${o.vehicle || "sepeda motor"}) sedang menuju titik jemputmu di ${o.pickupName}.`,
     `Kode pesanan: ${o.code} • Tarif ${rupiahWA(o.fare)} dibayar tunai.`,
-    "Pantau posisi driver di aplikasi KOMAH.",
+    "Pantau posisi driver di aplikasi Jekun.",
   ].join("\n");
 }
 
 /** Pesan ke penumpang: perjalanan dimulai. */
 export function waOrderStarted(o: { code: string; destName: string; fare: number }) {
   return [
-    "[KOMAH] Perjalanan dimulai",
+    "[Jekun] Perjalanan dimulai",
     `${o.code}: driver sedang mengantarmu ke ${o.destName}.`,
     `Tarif ${rupiahWA(o.fare)} dibayar tunai di akhir perjalanan.`,
   ].join("\n");
@@ -88,21 +88,21 @@ export function waOrderStarted(o: { code: string; destName: string; fare: number
 /** Pesan ke penumpang: pesanan selesai. */
 export function waOrderCompleted(o: { code: string; fare: number }) {
   return [
-    "[KOMAH] Pesanan selesai, terima kasih!",
+    "[Jekun] Pesanan selesai, terima kasih!",
     `${o.code} • Tarif ${rupiahWA(o.fare)} (tunai).`,
-    "Beri rating drivemu di aplikasi KOMAH ya.",
+    "Beri rating drivemu di aplikasi Jekun ya.",
   ].join("\n");
 }
 
 /** Pesan ke driver terkait: pesanan dibatalkan penumpang. */
 export function waOrderCancelled(o: { code: string }) {
-  return [`[KOMAH] Pesanan ${o.code} dibatalkan penumpang.`, "Maaf atas kendalanya, cek pesanan lain di aplikasi."].join("\n");
+  return [`[Jekun] Pesanan ${o.code} dibatalkan penumpang.`, "Maaf atas kendalanya, cek pesanan lain di aplikasi."].join("\n");
 }
 
 /** Pesan ke admin: ada driver baru mendaftar. */
 export function waDriverRegistered(d: { name: string; vehicle: string | null }) {
   return [
-    "[KOMAH] Driver baru mendaftar",
+    "[Jekun] Driver baru mendaftar",
     `${d.name} (${d.vehicle || "-"}) menunggu verifikasi KTM.`,
     "Buka panel verifikasi di aplikasi untuk memproses.",
   ].join("\n");
@@ -111,6 +111,6 @@ export function waDriverRegistered(d: { name: string; vehicle: string | null }) 
 /** Pesan ke driver: hasil verifikasi. */
 export function waVerificationResult(d: { name: string; approved: boolean }) {
   return d.approved
-    ? ["[KOMAH] Verifikasi disetujui!", `Selamat ${d.name}, akun driver-mu sudah aktif.`, "Aktifkan mode Online dan mulai terima pesanan!"].join("\n")
-    : ["[KOMAH] Verifikasi ditolak", `Maaf ${d.name}, pendaftaran driver-mu belum disetujui admin.`, "Hubungi tim KOMAH untuk info lebih lanjut."].join("\n");
+    ? ["[Jekun] Verifikasi disetujui!", `Selamat ${d.name}, akun driver-mu sudah aktif.`, "Aktifkan mode Online dan mulai terima pesanan!"].join("\n")
+    : ["[Jekun] Verifikasi ditolak", `Maaf ${d.name}, pendaftaran driver-mu belum disetujui admin.`, "Hubungi tim Jekun untuk info lebih lanjut."].join("\n");
 }

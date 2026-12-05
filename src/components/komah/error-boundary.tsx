@@ -47,7 +47,7 @@ export class AppErrorBoundary extends Component<Props, State> {
           Ada kendala saat menampilkan halaman
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Maaf, terjadi kesalahan tak terduga di aplikasi KOMAH. Datamu aman —
+          Maaf, terjadi kesalahan tak terduga di aplikasi Jekun. Datamu aman —
           coba muat ulang halaman, atau kembali ke beranda.
         </p>
         <div className="mt-6 flex items-center gap-3">

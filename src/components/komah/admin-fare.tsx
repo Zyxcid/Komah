@@ -1,6 +1,6 @@
 "use client";
 
-// Kelola Tarif (admin) — seluruh angka daftar harga resmi KOMAH dalam SATU
+// Kelola Tarif (admin) — seluruh angka daftar harga resmi Jekun dalam SATU
 // tabel jarak tempuh yang menyambung (persis daftar resmi: "dari km" =
 // batas bawah rentang), tambahan hujan per rentang jarak, dan surcharge
 // antar makanan (porsi, tempat pembelian, waktu tunggu, jam malam).

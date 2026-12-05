@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { initials, safeImgUrl, STATUS_META, TYPE_META } from "./lib";
 import type { OrderStatus, OrderType } from "@/lib/types";
 
-export function LogoKOMAH({ dark = false, size = "md" }: { dark?: boolean; size?: "sm" | "md" | "lg" }) {
+export function LogoJekun({ dark = false, size = "md" }: { dark?: boolean; size?: "sm" | "md" | "lg" }) {
   const box = size === "sm" ? "h-8 w-8 rounded-lg" : size === "lg" ? "h-12 w-12 rounded-2xl" : "h-10 w-10 rounded-xl";
   const icon = size === "sm" ? 16 : size === "lg" ? 26 : 20;
   const text = size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
@@ -17,7 +17,7 @@ export function LogoKOMAH({ dark = false, size = "md" }: { dark?: boolean; size?
       </div>
       <div className="leading-none">
         <div className={cn("font-extrabold tracking-tight", text, dark ? "text-white" : "text-unp-deep")}>
-          KOMAH
+          Jekun
         </div>
         <div className={cn("mt-1 text-[10px] font-semibold uppercase tracking-widest", dark ? "text-gold-soft/80" : "text-unp/70")}>
           Ojek &middot; Antar &middot; UNP

@@ -3,7 +3,7 @@
 import { LogIn, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { navigate, useAuth } from "./lib";
-import { LogoKOMAH } from "./bits";
+import { LogoJekun } from "./bits";
 
 // Gerbang masuk aplikasi — minimal & fungsional.
 // Tanpa berkas iklan: cukup identitas + dua aksi (masuk / daftar).
@@ -14,7 +14,7 @@ export function Welcome() {
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-unp-soft/70 via-background to-background">
       <header className="border-b border-border/60 bg-background/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
-          <LogoKOMAH />
+          <LogoJekun />
         </div>
       </header>
 

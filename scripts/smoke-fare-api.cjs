@@ -6,8 +6,12 @@
 //    langsung ke DB, lalu GET → harus tetap 200 dengan config valid (surcharge
 //    lama dipertahankan, tabel jarak kembali ke daftar resmi).
 // Jalankan: node scripts/smoke-fare-api.cjs  (server harus hidup di :3100)
+// Login memakai env ADMIN_EMAIL/ADMIN_PASSWORD (akun admin dibuat dengan
+// scripts/create-admin.ts — tidak ada lagi akun demo bawaan).
 const BASE = "http://localhost:3100";
 const fs = require("fs");
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@jekun.id";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 
 let pass = 0, fail = 0;
 function ok(cond, label, extra) {
@@ -19,7 +23,7 @@ async function login() {
   const r = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "admin@komah.id", password: "komah123" }),
+    body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
   });
   const cookie = r.headers.get("set-cookie")?.split(";")[0] || "";
   ok(r.status === 200, "login admin", String(r.status));

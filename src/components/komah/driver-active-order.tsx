@@ -28,7 +28,7 @@ import { fmtDur, fmtKm, pinMoved, rupiah, waLink } from "./lib";
 import { RouteMap } from "./map-view";
 import { PointRow, TypeIcon, UserAvatar } from "./bits";
 import { useOsmrRoute } from "./use-route";
-import { DEFAULT_FARE_CONFIG, WAITING_CHOICES, waitingSurcharge, type FareConfig } from "@/lib/fare";
+import { COMMISSION_PER_ORDER, DEFAULT_FARE_CONFIG, WAITING_CHOICES, waitingSurcharge, type FareConfig } from "@/lib/fare";
 import type { LatLng } from "./map-core";
 import type { OrderT } from "@/lib/types";
 
@@ -210,7 +210,7 @@ export function DriverActiveOrder({
             className="h-14 w-full gap-2 bg-gold text-base font-extrabold text-unp-deep hover:bg-gold-dark"
           >
             {busyThis ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
-            Selesaikan Pesanan (+{rupiah(order.fare - 1000 + (order.type === "MAKANAN" ? waitingSurcharge(waiting, fareConfig) : 0))})
+            Selesaikan Pesanan (+{rupiah(order.fare - COMMISSION_PER_ORDER + (order.type === "MAKANAN" ? waitingSurcharge(waiting, fareConfig) : 0))})
           </Button>
         </div>
       )}
@@ -273,7 +273,7 @@ export function DriverActiveOrder({
           </div>
           {order.user.phone && (
             <a
-              href={waLink(order.user.phone, `Halo, saya driver KOMAH untuk pesanan ${order.code}.`) || undefined}
+              href={waLink(order.user.phone, `Halo, saya driver Jekun untuk pesanan ${order.code}.`) || undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-unp text-white shadow-md transition-transform hover:scale-105"

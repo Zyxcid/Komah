@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { COMMISSION_PER_ORDER } from "@/lib/fare";
 import { getCurrentUser } from "@/lib/session";
 
 // Direktori driver (admin) — seluruh driver beserta status online,
@@ -46,7 +47,41 @@ export async function GET() {
     if (o.driverId) activeCount[o.driverId] = (activeCount[o.driverId] || 0) + 1;
   }
 
+  // ==== Setoran berjalan (buku kas manual) ====
+  // Potongan Rp 1.000/pesanan selesai, dikurangi Deposit yang sudah
+  // diterima admin. Ditampilkan di panel Kelola Driver supaya admin tahu
+  // siapa yang belum menyetor minggu ini.
+  const [completedAgg, deposits] = await Promise.all([
+    db.order.groupBy({
+      by: ["driverId"],
+      where: { status: "SELESAI", driverId: { not: null } },
+      _count: { _all: true },
+    }),
+    db.deposit.groupBy({
+      by: ["driverId"],
+      _sum: { amount: true },
+    }),
+  ]);
+  const tripsByDriver: Record<string, number> = {};
+  for (const g of completedAgg) {
+    if (g.driverId) tripsByDriver[g.driverId] = g._count._all;
+  }
+  const paidByDriver: Record<string, number> = {};
+  for (const g of deposits) paidByDriver[g.driverId] = g._sum.amount || 0;
+  const setoranOf = (id: string) => {
+    const outstanding = (tripsByDriver[id] || 0) * COMMISSION_PER_ORDER - (paidByDriver[id] || 0);
+    return {
+      setoranTrips: tripsByDriver[id] || 0,
+      setoranOutstanding: Math.max(0, outstanding),
+      setoranPaid: paidByDriver[id] || 0,
+    };
+  };
+
   return NextResponse.json({
-    drivers: drivers.map((d) => ({ ...d, activeOrders: activeCount[d.id] || 0 })),
+    drivers: drivers.map((d) => ({
+      ...d,
+      activeOrders: activeCount[d.id] || 0,
+      ...setoranOf(d.id),
+    })),
   });
 }

@@ -9,8 +9,10 @@ import path from "path";
 // Di serverless (Vercel) filesystem read-only → berkas disematkan sebagai
 // data URL di database (avatarUrl/ktmUrl) agar unggah tetap berfungsi.
 const MAX_SIZE = 5 * 1024 * 1024;
-// Batas ukuran data URL agar baris database tidak membengkak.
-const MAX_EMBED = 1024 * 1024;
+// Batas ukuran data URL agar baris database tidak membengkak. Klien kini
+// mengompresi sebelum unggah (avatar 256px WebP, KTM 1024px JPEG), jadi
+// foto yang sampai ke sini ~30-200 KB, jauh di bawah batas ini.
+const MAX_EMBED = 512 * 1024;
 const ALLOWED: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -48,7 +50,7 @@ export async function POST(req: NextRequest) {
       // Filesystem read-only (mis. Vercel) → sematkan sebagai data URL.
       if (buf.length > MAX_EMBED) {
         return NextResponse.json(
-          { error: "Server online hanya menerima foto sampai 1 MB — kecilkan dulu foto-mu, lalu unggah ulang." },
+          { error: "Server online hanya menerima foto sampai 512 KB — coba unggah ulang, foto-mu akan dikompresi otomatis." },
           { status: 400 }
         );
       }
